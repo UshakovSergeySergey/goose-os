@@ -85,7 +85,13 @@ add_custom_target(iso ALL
 
 add_custom_target(run
     DEPENDS iso
-    COMMAND qemu-system-x86_64
+    COMMAND ${CMAKE_COMMAND} -E env
+        --unset=GSETTINGS_SCHEMA_DIR
+        --unset=GIO_MODULE_DIR
+        --unset=GTK_PATH
+        --unset=XDG_DATA_DIRS
+        --unset=XDG_CONFIG_DIRS
+        qemu-system-x86_64
         -cdrom ${ISO_FILE}
         -no-reboot
         -serial stdio
