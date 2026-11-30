@@ -5,9 +5,10 @@ set(CMAKE_SYSTEM_NAME Generic)
 set(CMAKE_SYSTEM_PROCESSOR x86_64)
 
 set(CMAKE_CXX_COMPILER clang++)
+set(CMAKE_ASM_COMPILER clang)
 set(CMAKE_LINKER ld.lld)
 
-project(GooseOS LANGUAGES CXX)
+project(GooseOS LANGUAGES CXX ASM)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
@@ -16,6 +17,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_executable(kernel.elf
     src/main.cpp
+    src/arch/x86_64/gdt.cpp
+    src/arch/x86_64/gdt.S
     src/drivers/serial.cpp
     src/gfx/console.cpp
     src/lib/log.cpp
@@ -28,19 +31,21 @@ target_include_directories(kernel.elf PRIVATE
 
 target_compile_options(kernel.elf PRIVATE
     -target x86_64-elf
-    -ffreestanding
-    -fno-stack-protector
-    -fno-exceptions
-    -fno-rtti
-    -mno-red-zone
-    -mno-sse
-    -mno-sse2
-    -mno-mmx
-    -mno-80387
     -mcmodel=kernel
-    -O2
     -Wall
     -Wextra
+    $<$<COMPILE_LANGUAGE:CXX>:
+        -ffreestanding
+        -fno-stack-protector
+        -fno-exceptions
+        -fno-rtti
+        -mno-red-zone
+        -mno-sse
+        -mno-sse2
+        -mno-mmx
+        -mno-80387
+        -O2
+    >
 )
 
 set(LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/src/arch/x86_64/linker.ld)
