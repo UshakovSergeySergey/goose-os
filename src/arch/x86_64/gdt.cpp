@@ -1,4 +1,5 @@
 #include "arch/x86_64/gdt.hpp"
+#include "arch/x86_64/descriptor_table.hpp"
 
 extern "C" void gdtLoadAndFlush(const void* gdtr, uint16_t tssSelector) noexcept;
 
@@ -9,7 +10,6 @@ namespace arch {
     static_assert(sizeof(GlobalDescriptorTable::SystemDescriptor) == 16);
     static_assert(sizeof(GlobalDescriptorTable::TaskStateSegment) == 104);
     static_assert(sizeof(GlobalDescriptorTable::Table) == 56);
-    static_assert(sizeof(GlobalDescriptorTable::Pointer) == 10);
 
     mTable.nullEntry = Descriptor{};
     mTable.kernelCode = makeSegment(0x9A, 0x02);
@@ -23,7 +23,7 @@ namespace arch {
 
     mTable.tss = makeTssDescriptor(reinterpret_cast<uint64_t>(&mTaskStateSegment), sizeof(TaskStateSegment) - 1);
 
-    const Pointer gdtr{
+    const DescriptorTablePointer gdtr{
       .limit = sizeof(Table) - 1,
       .base = reinterpret_cast<uint64_t>(&mTable),
     };
@@ -47,8 +47,8 @@ namespace arch {
     };
   }
 
-  constexpr GlobalDescriptorTable::SystemDescriptor GlobalDescriptorTable::makeTssDescriptor(uint64_t base,
-                                                                                             uint32_t limit) noexcept {
+  GlobalDescriptorTable::SystemDescriptor GlobalDescriptorTable::makeTssDescriptor(uint64_t base,
+                                                                                   uint32_t limit) noexcept {
     return SystemDescriptor{
       .limitLow = static_cast<uint16_t>(limit & 0xFFFF),
       .baseLow = static_cast<uint16_t>(base & 0xFFFF),

@@ -93,15 +93,10 @@ namespace arch {
       uint16_t iopbOffset;  // I/O Permission Bitmap offset (set to sizeof(TaskStateSegment) to block Ring 3 port I/O)
     };
 
-    struct [[gnu::packed]] Pointer {
-      uint16_t limit;
-      uint64_t base;
-    };
-
     static constexpr size_t DOUBLE_FAULT_STACK_SIZE = 8192;
 
     static constexpr Descriptor makeSegment(uint8_t access, uint8_t flags) noexcept;
-    static constexpr SystemDescriptor makeTssDescriptor(uint64_t base, uint32_t limit) noexcept;
+    static SystemDescriptor makeTssDescriptor(uint64_t base, uint32_t limit) noexcept;
 
     // 16-byte alignment overrides [[gnu::packed]]'s 1-byte alignment: keeps GDT/TSS cache-line friendly
     // and satisfies the x86_64 ABI 16-byte stack alignment required for mDoubleFaultStack.
