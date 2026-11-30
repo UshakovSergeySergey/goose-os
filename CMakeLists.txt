@@ -20,6 +20,8 @@ add_executable(kernel.elf
     src/arch/x86_64/gdt.cpp
     src/arch/x86_64/gdt.S
     src/arch/x86_64/pic.cpp
+    src/arch/x86_64/idt.cpp
+    src/arch/x86_64/isr.S
     src/drivers/serial.cpp
     src/gfx/console.cpp
     src/lib/log.cpp
