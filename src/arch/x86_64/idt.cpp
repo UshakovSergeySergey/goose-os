@@ -60,23 +60,32 @@ namespace {
     const char* name = (frame.interruptVectorNumber < EXCEPTION_COUNT) ? EXCEPTION_NAMES[frame.interruptVectorNumber]
                                                                        : "Unknown CPU Exception";
 
+    lib::Log::error() << "";
+    lib::Log::error() << "";
+    lib::Log::error() << "";
     lib::Log::error() << "=== KERNEL PANIC: UNHANDLED CPU EXCEPTION ===";
+    lib::Log::error() << "";
     lib::Log::error() << "Exception        : " << name;
-    lib::Log::error() << "Interrupt vector : " << frame.interruptVectorNumber << " | Error Code : 0x"
-                      << lib::Hex{ frame.errorCode };
-    lib::Log::error() << "RIP              : 0x" << lib::Hex{ frame.rip } << " | CS : 0x" << lib::Hex{ frame.cs };
-    lib::Log::error() << "RSP              : 0x" << lib::Hex{ frame.rsp } << " | SS : 0x" << lib::Hex{ frame.ss };
-    lib::Log::error() << "RFLAGS           : 0x" << lib::Hex{ frame.rflags };
-    lib::Log::error() << "RAX              : 0x" << lib::Hex{ frame.rax } << " | RBX : 0x" << lib::Hex{ frame.rbx }
-                      << " | RCX : 0x" << lib::Hex{ frame.rcx };
-    lib::Log::error() << "RDX              : 0x" << lib::Hex{ frame.rdx } << " | RSI : 0x" << lib::Hex{ frame.rsi }
-                      << " | RDI : 0x" << lib::Hex{ frame.rdi };
-    lib::Log::error() << "RBP              : 0x" << lib::Hex{ frame.rbp } << " | R8 : 0x" << lib::Hex{ frame.r8 }
-                      << " | R9 : 0x" << lib::Hex{ frame.r9 };
-    lib::Log::error() << "R10              : 0x" << lib::Hex{ frame.r10 } << " | R11 : 0x" << lib::Hex{ frame.r11 }
-                      << " | R12 : 0x" << lib::Hex{ frame.r12 };
-    lib::Log::error() << "R13              : 0x" << lib::Hex{ frame.r13 } << " | R14 : 0x" << lib::Hex{ frame.r14 }
-                      << " | R15 : 0x" << lib::Hex{ frame.r15 };
+    lib::Log::error() << "Interrupt vector : " << frame.interruptVectorNumber;
+    lib::Log::error() << "Error Code       : " << lib::Hex{ frame.errorCode };
+    lib::Log::error() << "RIP              : " << lib::Hex{ frame.rip } << " | CS : " << lib::Hex{ frame.cs };
+    lib::Log::error() << "RSP              : " << lib::Hex{ frame.rsp } << " | SS : " << lib::Hex{ frame.ss };
+    lib::Log::error() << "RFLAGS           : " << lib::Hex{ frame.rflags };
+    lib::Log::error() << "RAX              : " << lib::Hex{ frame.rax } << " | RBX : " << lib::Hex{ frame.rbx }
+                      << " | RCX : " << lib::Hex{ frame.rcx };
+    lib::Log::error() << "RDX              : " << lib::Hex{ frame.rdx } << " | RSI : " << lib::Hex{ frame.rsi }
+                      << " | RDI : " << lib::Hex{ frame.rdi };
+    lib::Log::error() << "RBP              : " << lib::Hex{ frame.rbp } << " | R8  : " << lib::Hex{ frame.r8 }
+                      << " | R9  : " << lib::Hex{ frame.r9 };
+    lib::Log::error() << "R10              : " << lib::Hex{ frame.r10 } << " | R11 : " << lib::Hex{ frame.r11 }
+                      << " | R12 : " << lib::Hex{ frame.r12 };
+    lib::Log::error() << "R13              : " << lib::Hex{ frame.r13 } << " | R14 : " << lib::Hex{ frame.r14 }
+                      << " | R15 : " << lib::Hex{ frame.r15 };
+    lib::Log::error() << "";
+    lib::Log::error() << "=============================================";
+    lib::Log::error() << "";
+    lib::Log::error() << "";
+    lib::Log::error() << "";
 
     arch::cpu::halt();
   }

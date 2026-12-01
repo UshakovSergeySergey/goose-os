@@ -3,6 +3,10 @@
 #include <limine.h>
 
 #include "arch/x86_64/cpu.hpp"
+#include "arch/x86_64/gdt.hpp"
+#include "arch/x86_64/pic.hpp"
+#include "arch/x86_64/idt.hpp"
+#include "arch/x86_64/pit.hpp"
 #include "drivers/serial.hpp"
 #include "gfx/console.hpp"
 #include "lib/log.hpp"
@@ -10,7 +14,7 @@
 namespace {
 
   [[gnu::used, gnu::section(".limine_requests")]]
-  volatile uint64_t limineBaseRevision[] = LIMINE_BASE_REVISION(6);
+  volatile uint64_t limineBaseRevision[] = LIMINE_BASE_REVISION(4);
 
   [[gnu::used, gnu::section(".limine_requests")]]
   volatile limine_framebuffer_request frameBufferRequest = { .id = LIMINE_FRAMEBUFFER_REQUEST_ID,
@@ -46,15 +50,40 @@ extern "C" void kmain() {
   }
 
   lib::Log::info() << "========================================";
-  lib::Log::info() << "     GooseOS x86_64 Kernel (v0.3.0)     ";
+  lib::Log::info() << "     GooseOS x86_64 Kernel (v0.4.0)     ";
   lib::Log::info() << "========================================";
 
-  lib::Log::info() << "Kernel initialized in 64-bit Long Mode";
+  lib::Log::info() << "CPU mode: 64-bit Long Mode";
   lib::Log::info() << "UART 16550 (COM1): 115200 baud, 8N1";
   lib::Log::info() << "Framebuffer: " << frameBuffer->width << "x" << frameBuffer->height << " (32 bpp) @ "
                    << lib::Hex{ reinterpret_cast<uintptr_t>(frameBuffer->address) };
 
-  lib::Log::ok() << "Console subsystem ready. Halting CPU.";
+  arch::cpu::disableInterrupts();
+
+  static arch::GlobalDescriptorTable gdt;
+  gdt.initialize();
+  lib::Log::ok() << "GDT and TSS initialized";
+
+  arch::pic::initialize();
+  lib::Log::ok() << "8259 PIC remapped (IRQ 0..15 -> interrupt vectors 32..47)";
+
+  arch::InterruptDescriptorTable::initialize();
+  lib::Log::ok() << "IDT loaded (256 interrupt vectors)";
+
+  arch::ProgrammableIntervalTimer::initialize();
+  lib::Log::ok() << "PIT timer initialized (" << arch::ProgrammableIntervalTimer::DEFAULT_FREQUENCY_HZ << " Hz)";
+
+  arch::cpu::enableInterrupts();
+  lib::Log::ok() << "Core kernel subsystems initialized";
+
+  for (int i = 1; i <= 5; ++i) {
+    arch::ProgrammableIntervalTimer::sleepMilliseconds(500);
+    lib::Log::info() << "Timer check #" << i << " | ticks = " << arch::ProgrammableIntervalTimer::ticks()
+                     << " | uptime = " << arch::ProgrammableIntervalTimer::uptimeMilliseconds() << " ms";
+  }
+
+  lib::Log::warning() << "Triggering intentional #BP (int3) to verify Kernel Panic...";
+  asm volatile("int3");
 
   arch::cpu::halt();
 }
