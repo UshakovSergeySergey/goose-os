@@ -44,9 +44,9 @@ namespace arch::pic {
     port::wait();
 
     // Set vector offsets (ICW2): Master -> 32..39, Slave -> 40..47
-    port::write<uint8_t>(MASTER_DATA_PORT, VECTOR_OFFSET);
+    port::write<uint8_t>(MASTER_DATA_PORT, INTERRUPT_VECTOR_OFFSET);
     port::wait();
-    port::write<uint8_t>(SLAVE_DATA_PORT, VECTOR_OFFSET + 8);
+    port::write<uint8_t>(SLAVE_DATA_PORT, INTERRUPT_VECTOR_OFFSET + 8);
     port::wait();
 
     // Configure cascading (ICW3): Slave is wired to Master's IRQ 2 (bitmask 0x04), Slave cascade ID is 2
