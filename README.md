@@ -4,7 +4,7 @@
   <img src="https://img.shields.io/github/actions/workflow/status/UshakovSergeySergey/goose-os/build.yml?branch=main&label=Build%20GooseOS&logo=github" alt="Build GooseOS" width="310">
 </a>
 
-*Читать на русском: [README.ru.md](README.ru.md)*
+*Читать на русском: [README.ru.md](README.ru.md) · Project Roadmap: [ROADMAP.md](docs/ROADMAP.md)*
 
 ![GooseOS Preview](docs/preview.png)
 
