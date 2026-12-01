@@ -10,11 +10,18 @@
 
 An educational 64-bit `x86_64` operating system kernel written from scratch in freestanding C++20 using the **Limine** boot protocol (`v12.11.1`, base revision `6`).
 
+> **Note:** In `GooseOS v0.4.0`, the Limine base revision in `src/main.cpp` is temporarily lowered from `6` to `4` so legacy `8259 PIC` and `PIT` interrupts pass through to the CPU. Once virtual memory management (`VMM`) and `Local APIC` / `IOAPIC` drivers are implemented, the kernel will switch to `APIC` and restore base revision `6`.
+
 ## Project Structure
 
-* `src/main.cpp` — kernel entry point (`kmain`) and linear framebuffer console initialization.
+* `src/main.cpp` — kernel entry point (`kmain`) and core subsystem initialization (`GDT`, `PIC`, `IDT`, `PIT`).
 * `src/arch/x86_64/cpu.hpp` — low-level CPU control primitives (`cli`, `sti`, `hlt`, `pause`).
 * `src/arch/x86_64/port.hpp` — type-safe x86 I/O port access (`read<T>`, `write<T>`, `wait`).
+* `src/arch/x86_64/descriptor_table.hpp` — pointer wrapper (size and base address) used to load the `GDT` and `IDT` into the CPU's `GDTR` and `IDTR` registers.
+* `src/arch/x86_64/gdt.hpp` / `gdt.cpp` / `gdt.S` — Global Descriptor Table (`GDT` with code and data segments for `Ring 0` and `Ring 3` privilege levels) and Task State Segment (`TSS`) with a dedicated `IST1` for `Double Fault`.
+* `src/arch/x86_64/pic.hpp` / `pic.cpp` — `Intel 8259 PIC` interrupt controller driver remapping hardware `IRQ 0..15` to `IDT 32..47` interrupt vectors.
+* `src/arch/x86_64/idt.hpp` / `idt.cpp` / `isr.S` — 256-vector Interrupt Descriptor Table (`IDT`), assembly `ISR` stubs (`isrStub0..255`), and an unhandled CPU exception handler with a full register dump (`Kernel panic` screen).
+* `src/arch/x86_64/pit.hpp` / `pit.cpp` — Intel `8253/8254 PIT` system timer driver (`1000 Hz`); tracks system uptime and suspends execution for a given number of milliseconds (`sleepMilliseconds`).
 * `src/arch/x86_64/linker.ld` — Higher Half Kernel (`0xffffffff80000000`) linker script with 4 KB page alignment.
 * `src/drivers/serial.hpp` / `serial.cpp` — UART 16550 (`COM1`) serial port driver for early kernel logging.
 * `src/gfx/font8x16.hpp` — 8x16 IBM VGA bitmap font table for framebuffer text rendering.
@@ -22,6 +29,7 @@ An educational 64-bit `x86_64` operating system kernel written from scratch in f
 * `src/lib/text_output.hpp` — CRTP static polymorphism helper for string, decimal, and hexadecimal formatting.
 * `src/lib/log.hpp` / `log.cpp` — RAII stream logger (`Log::info()`, `ok()`, `warning()`, `error()`) mirroring output to both Serial and Console.
 * `src/lib/traits.hpp` — freestanding C++20 type traits and concepts.
+* `.github/workflows/build.yml` — GitHub Actions CI workflow for building `.iso` artifacts and publishing releases.
 * `assets/bootloader_wallpaper.jpg` — custom mascot wallpaper for the Limine boot menu.
 * `limine.conf` — Limine bootloader configuration and theme settings.
 * `scripts/setup.sh` — downloads and builds the Limine bootloader SDK into `third-party/limine`.
