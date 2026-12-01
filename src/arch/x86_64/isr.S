@@ -3,67 +3,67 @@
 
 .extern dispatchInterrupt
 
-.macro ISR_NO_ERROR vector
-.global isrStub\vector
-isrStub\vector:
+.macro ISR_NO_ERROR interruptVector
+.global isrStub\interruptVector
+isrStub\interruptVector:
     pushq $0                // Dummy error code to keep InterruptFrame uniform
-    pushq $\vector          // Interrupt vector number
+    pushq $\interruptVector // Interrupt vector number
     jmp isrCommonStub
 .endm
 
-.macro ISR_WITH_ERROR vector
-.global isrStub\vector
-isrStub\vector:
+.macro ISR_WITH_ERROR interruptVector
+.global isrStub\interruptVector
+isrStub\interruptVector:
     // CPU already pushed the 64-bit error code
-    pushq $\vector          // Interrupt vector number
+    pushq $\interruptVector // Interrupt vector number
     jmp isrCommonStub
 .endm
 
-// Helper macro so Clang's integrated assembler can concatenate the vector index into symbol names
-.macro ISR_STUB_ENTRY index
-    .quad isrStub\index
+// Helper macro so Clang's integrated assembler can concatenate the interrupt vector index into symbol names
+.macro ISR_STUB_ENTRY interruptVector
+    .quad isrStub\interruptVector
 .endm
 
 // CPU Exceptions (0..31)
-ISR_NO_ERROR   0            // #DE Divide Error
-ISR_NO_ERROR   1            // #DB Debug
-ISR_NO_ERROR   2            // NMI Non-Maskable Interrupt
-ISR_NO_ERROR   3            // #BP Breakpoint
-ISR_NO_ERROR   4            // #OF Overflow
-ISR_NO_ERROR   5            // #BR Bound Range Exceeded
-ISR_NO_ERROR   6            // #UD Invalid Opcode
-ISR_NO_ERROR   7            // #NM Device Not Available
-ISR_WITH_ERROR 8            // #DF Double Fault (uses IST1)
-ISR_NO_ERROR   9            // Coprocessor Segment Overrun (reserved)
-ISR_WITH_ERROR 10           // #TS Invalid TSS
-ISR_WITH_ERROR 11           // #NP Segment Not Present
-ISR_WITH_ERROR 12           // #SS Stack-Segment Fault
-ISR_WITH_ERROR 13           // #GP General Protection Fault
-ISR_WITH_ERROR 14           // #PF Page Fault
-ISR_NO_ERROR   15           // Reserved
-ISR_NO_ERROR   16           // #MF x87 Floating-Point Exception
-ISR_WITH_ERROR 17           // #AC Alignment Check
-ISR_NO_ERROR   18           // #MC Machine Check
-ISR_NO_ERROR   19           // #XM SIMD Floating-Point Exception
-ISR_NO_ERROR   20           // #VE Virtualization Exception
-ISR_WITH_ERROR 21           // #CP Control Protection Exception
-ISR_NO_ERROR   22
-ISR_NO_ERROR   23
-ISR_NO_ERROR   24
-ISR_NO_ERROR   25
-ISR_NO_ERROR   26
-ISR_NO_ERROR   27
-ISR_NO_ERROR   28           // #HV Hypervisor Injection Exception
-ISR_WITH_ERROR 29           // #VC VMM Communication Exception
-ISR_WITH_ERROR 30           // #SX Security Exception
-ISR_NO_ERROR   31
+ISR_NO_ERROR    0           // #DE Divide Error
+ISR_NO_ERROR    1           // #DB Debug
+ISR_NO_ERROR    2           // NMI Non-Maskable Interrupt
+ISR_NO_ERROR    3           // #BP Breakpoint
+ISR_NO_ERROR    4           // #OF Overflow
+ISR_NO_ERROR    5           // #BR Bound Range Exceeded
+ISR_NO_ERROR    6           // #UD Invalid Opcode
+ISR_NO_ERROR    7           // #NM Device Not Available
+ISR_WITH_ERROR  8           // #DF Double Fault (uses IST1)
+ISR_NO_ERROR    9           // Coprocessor Segment Overrun (reserved)
+ISR_WITH_ERROR  10          // #TS Invalid TSS
+ISR_WITH_ERROR  11          // #NP Segment Not Present
+ISR_WITH_ERROR  12          // #SS Stack-Segment Fault
+ISR_WITH_ERROR  13          // #GP General Protection Fault
+ISR_WITH_ERROR  14          // #PF Page Fault
+ISR_NO_ERROR    15          // Reserved
+ISR_NO_ERROR    16          // #MF x87 Floating-Point Exception
+ISR_WITH_ERROR  17          // #AC Alignment Check
+ISR_NO_ERROR    18          // #MC Machine Check
+ISR_NO_ERROR    19          // #XM SIMD Floating-Point Exception
+ISR_NO_ERROR    20          // #VE Virtualization Exception
+ISR_WITH_ERROR  21          // #CP Control Protection Exception
+ISR_NO_ERROR    22
+ISR_NO_ERROR    23
+ISR_NO_ERROR    24
+ISR_NO_ERROR    25
+ISR_NO_ERROR    26
+ISR_NO_ERROR    27
+ISR_NO_ERROR    28          // #HV Hypervisor Injection Exception
+ISR_WITH_ERROR  29          // #VC VMM Communication Exception
+ISR_WITH_ERROR  30          // #SX Security Exception
+ISR_NO_ERROR    31
 
-// Hardware IRQs (32..47) and remaining software/reserved vectors (48..255)
+// Hardware IRQs (32..47) and remaining software/reserved interrupt vectors (48..255)
 .altmacro
-.set i, 32
+.set interruptVector, 32
 .rept 224
-    ISR_NO_ERROR %i
-    .set i, i + 1
+    ISR_NO_ERROR %interruptVector
+    .set interruptVector, interruptVector + 1
 .endr
 .noaltmacro
 
@@ -86,7 +86,7 @@ isrCommonStub:
     pushq %r14
     pushq %r15
 
-    // Pass pointer to InterruptFrame on the stack as 1st argument (System V AMD64 ABI: %rdi)
+    // Pass pointer to InterruptFrame on the stack as first argument (System V AMD64 ABI: %rdi)
     movq %rsp, %rdi
     call dispatchInterrupt
 
@@ -119,9 +119,9 @@ isrCommonStub:
 .align 8
 isrStubTable:
 .altmacro
-.set i, 0
+.set interruptVector, 0
 .rept 256
-    ISR_STUB_ENTRY %i
-    .set i, i + 1
+    ISR_STUB_ENTRY %interruptVector
+    .set interruptVector, interruptVector + 1
 .endr
 .noaltmacro

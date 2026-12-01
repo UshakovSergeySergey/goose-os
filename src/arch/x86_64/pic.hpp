@@ -10,7 +10,7 @@ namespace arch::pic {
 
   // Hardware IRQs 0..15 are remapped to IDT vectors 32..47 (0x20 - 0x2F)
   // to avoid colliding with CPU exceptions (vectors 0..31).
-  inline constexpr uint8_t VECTOR_OFFSET = 32;
+  inline constexpr uint8_t INTERRUPT_VECTOR_OFFSET = 32;
 
   enum class InterruptRequest : uint8_t {
     Timer = 0,          // System programmable interval timer (PIT)
@@ -32,7 +32,7 @@ namespace arch::pic {
   };
 
   constexpr uint8_t toInterruptVector(InterruptRequest irq) noexcept {
-    return static_cast<uint8_t>(VECTOR_OFFSET + static_cast<uint8_t>(irq));
+    return static_cast<uint8_t>(INTERRUPT_VECTOR_OFFSET + static_cast<uint8_t>(irq));
   }
 
   void initialize() noexcept;

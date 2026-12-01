@@ -1,4 +1,6 @@
 .section .text
+.code64
+
 .global gdtLoadAndFlush
 .type gdtLoadAndFlush, @function
 
