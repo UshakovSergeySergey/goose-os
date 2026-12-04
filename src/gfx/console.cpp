@@ -158,4 +158,29 @@ namespace gfx {
     return mBgColor;
   }
 
+  size_t Console::maxColumns() noexcept {
+    return mMaxColumns;
+  }
+
+  size_t Console::maxRows() noexcept {
+    return mMaxRows;
+  }
+
+  void Console::setCursor(size_t column, size_t row) noexcept {
+    if (!isReady() || mMaxColumns == 0 || mMaxRows == 0) {
+      return;
+    }
+
+    mCursorColumn = (column < mMaxColumns) ? column : (mMaxColumns - 1);
+    mCursorRow = (row < mMaxRows) ? row : (mMaxRows - 1);
+  }
+
+  size_t Console::cursorColumn() noexcept {
+    return mCursorColumn;
+  }
+
+  size_t Console::cursorRow() noexcept {
+    return mCursorRow;
+  }
+
 }  // namespace gfx

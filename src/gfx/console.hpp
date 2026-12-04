@@ -31,6 +31,12 @@ namespace gfx {
 
     static uint32_t foregroundColor() noexcept;
     static uint32_t backgroundColor() noexcept;
+    static size_t maxColumns() noexcept;
+    static size_t maxRows() noexcept;
+
+    static void setCursor(size_t column, size_t row) noexcept;
+    static size_t cursorColumn() noexcept;
+    static size_t cursorRow() noexcept;
 
    private:
     static void putPixel(size_t column, size_t row, uint32_t color) noexcept;

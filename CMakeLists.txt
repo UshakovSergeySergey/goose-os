@@ -25,7 +25,9 @@ add_executable(kernel.elf
     src/arch/x86_64/pit.cpp
     src/drivers/serial.cpp
     src/gfx/console.cpp
+    src/gfx/panic_screen.cpp
     src/lib/log.cpp
+    src/kernel/panic.cpp
 )
 
 target_include_directories(kernel.elf PRIVATE
