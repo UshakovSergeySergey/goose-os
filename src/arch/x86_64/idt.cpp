@@ -1,8 +1,7 @@
 #include "arch/x86_64/idt.hpp"
 #include "arch/x86_64/descriptor_table.hpp"
 #include "arch/x86_64/gdt.hpp"
-#include "arch/x86_64/cpu.hpp"
-#include "lib/log.hpp"
+#include "kernel/panic.hpp"
 
 extern "C" const uint64_t isrStubTable[arch::InterruptDescriptorTable::INTERRUPT_COUNT];
 
@@ -55,39 +54,10 @@ namespace {
   };
 
   [[noreturn]] void handleUnhandledException(const arch::InterruptFrame& frame) noexcept {
-    arch::cpu::disableInterrupts();
-
     const char* name = (frame.interruptVectorNumber < EXCEPTION_COUNT) ? EXCEPTION_NAMES[frame.interruptVectorNumber]
                                                                        : "Unknown CPU Exception";
 
-    lib::Log::error() << "";
-    lib::Log::error() << "";
-    lib::Log::error() << "";
-    lib::Log::error() << "=== KERNEL PANIC: UNHANDLED CPU EXCEPTION ===";
-    lib::Log::error() << "";
-    lib::Log::error() << "Exception        : " << name;
-    lib::Log::error() << "Interrupt vector : " << frame.interruptVectorNumber;
-    lib::Log::error() << "Error Code       : " << lib::Hex{ frame.errorCode };
-    lib::Log::error() << "RIP              : " << lib::Hex{ frame.rip } << " | CS : " << lib::Hex{ frame.cs };
-    lib::Log::error() << "RSP              : " << lib::Hex{ frame.rsp } << " | SS : " << lib::Hex{ frame.ss };
-    lib::Log::error() << "RFLAGS           : " << lib::Hex{ frame.rflags };
-    lib::Log::error() << "RAX              : " << lib::Hex{ frame.rax } << " | RBX : " << lib::Hex{ frame.rbx }
-                      << " | RCX : " << lib::Hex{ frame.rcx };
-    lib::Log::error() << "RDX              : " << lib::Hex{ frame.rdx } << " | RSI : " << lib::Hex{ frame.rsi }
-                      << " | RDI : " << lib::Hex{ frame.rdi };
-    lib::Log::error() << "RBP              : " << lib::Hex{ frame.rbp } << " | R8  : " << lib::Hex{ frame.r8 }
-                      << " | R9  : " << lib::Hex{ frame.r9 };
-    lib::Log::error() << "R10              : " << lib::Hex{ frame.r10 } << " | R11 : " << lib::Hex{ frame.r11 }
-                      << " | R12 : " << lib::Hex{ frame.r12 };
-    lib::Log::error() << "R13              : " << lib::Hex{ frame.r13 } << " | R14 : " << lib::Hex{ frame.r14 }
-                      << " | R15 : " << lib::Hex{ frame.r15 };
-    lib::Log::error() << "";
-    lib::Log::error() << "=============================================";
-    lib::Log::error() << "";
-    lib::Log::error() << "";
-    lib::Log::error() << "";
-
-    arch::cpu::halt();
+    kernel::panic(name, frame);
   }
 
 }  // namespace

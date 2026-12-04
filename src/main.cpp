@@ -53,10 +53,10 @@ extern "C" void kmain() {
   lib::Log::info() << "     GooseOS x86_64 Kernel (v0.4.0)     ";
   lib::Log::info() << "========================================";
 
-  lib::Log::info() << "CPU mode: 64-bit Long Mode";
-  lib::Log::info() << "UART 16550 (COM1): 115200 baud, 8N1";
-  lib::Log::info() << "Framebuffer: " << frameBuffer->width << "x" << frameBuffer->height << " (32 bpp) @ "
-                   << lib::Hex{ reinterpret_cast<uintptr_t>(frameBuffer->address) };
+  lib::Log::ok() << "CPU mode: 64-bit Long Mode";
+  lib::Log::ok() << "UART 16550 (COM1): 115200 baud, 8N1";
+  lib::Log::ok() << "Framebuffer: " << frameBuffer->width << "x" << frameBuffer->height << " (32 bpp) @ "
+                 << lib::Hex{ reinterpret_cast<uintptr_t>(frameBuffer->address) };
 
   arch::cpu::disableInterrupts();
 
