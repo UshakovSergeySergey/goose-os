@@ -50,7 +50,7 @@ extern "C" void kmain() {
   }
 
   lib::Log::info() << "========================================";
-  lib::Log::info() << "     GooseOS x86_64 Kernel (v0.4.0)     ";
+  lib::Log::info() << "     GooseOS x86_64 Kernel (v" GOOSE_OS_VERSION ")     ";
   lib::Log::info() << "========================================";
 
   lib::Log::ok() << "CPU mode: 64-bit Long Mode";

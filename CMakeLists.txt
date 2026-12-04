@@ -8,7 +8,7 @@ set(CMAKE_CXX_COMPILER clang++)
 set(CMAKE_ASM_COMPILER clang)
 set(CMAKE_LINKER ld.lld)
 
-project(GooseOS LANGUAGES CXX ASM)
+project(GooseOS VERSION 0.4.0 LANGUAGES CXX ASM)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
@@ -33,6 +33,10 @@ add_executable(kernel.elf
 target_include_directories(kernel.elf PRIVATE
     ${CMAKE_SOURCE_DIR}/src
     ${CMAKE_SOURCE_DIR}/third-party/limine/limine-protocol/include
+)
+
+target_compile_definitions(kernel.elf PRIVATE
+    GOOSE_OS_VERSION="${PROJECT_VERSION}"
 )
 
 target_compile_options(kernel.elf PRIVATE
@@ -84,11 +88,17 @@ add_custom_target(iso ALL
         ${CMAKE_SOURCE_DIR}/assets/bootloader_wallpaper.jpg
         ${ISO_DIR}/bootloader_wallpaper.jpg
     COMMAND ${CMAKE_COMMAND} -E copy ${LIMINE_DIR}/BOOTX64.EFI ${ISO_DIR}/EFI/BOOT/
+    # Note: Using -partition_offset 16 instead of --protective-msdos-label so that
+    # the ISO9660 volume (with label) resides on a proper partition (/dev/sdX1) and
+    # auto-mounts cleanly in Linux/Windows file managers for easy identification.
+    # For strict Limine spec compliance on legacy BIOS hardware, prefer --protective-msdos-label.
     COMMAND xorriso -as mkisofs
+        -V "GooseOS-v${PROJECT_VERSION}"
         -b boot/limine/limine-bios-cd.bin
         -no-emul-boot -boot-load-size 4 -boot-info-table
         --efi-boot boot/limine/limine-uefi-cd.bin
-        -efi-boot-part --efi-boot-image --protective-msdos-label
+        -efi-boot-part --efi-boot-image
+        -partition_offset 16
         ${ISO_DIR} -o ${ISO_FILE}
     COMMAND ${LIMINE_DIR}/limine bios-install ${ISO_FILE}
     COMMENT "Building bootable ISO image goose-os.iso"
