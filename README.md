@@ -4,13 +4,21 @@
   <img src="https://img.shields.io/github/actions/workflow/status/UshakovSergeySergey/goose-os/build.yml?branch=main&label=Build%20GooseOS&logo=github" alt="Build GooseOS" width="310">
 </a>
 
-*Читать на русском: [README.ru.md](README.ru.md) · Project Roadmap: [ROADMAP.md](docs/ROADMAP.md)*
+*Читать на русском: [README.ru.md](README.ru.md) · Project Roadmap: [ROADMAP.md](docs/ROADMAP.md) · Development Blog (RU): [Triple Fault](https://t.me/+nXGP9_HFbawxZDEy)*
 
 ![GooseOS Preview](docs/preview.png)
 
 An educational 64-bit `x86_64` operating system kernel written from scratch in freestanding C++20 using the **Limine** boot protocol (`v12.11.1`, base revision `6`).
 
 > **Note:** In `GooseOS v0.4.0`, the Limine base revision in `src/main.cpp` is temporarily lowered from `6` to `4` so legacy `8259 PIC` and `PIT` interrupts pass through to the CPU. Once virtual memory management (`VMM`) and `Local APIC` / `IOAPIC` drivers are implemented, the kernel will switch to `APIC` and restore base revision `6`.
+
+## Project Goal
+
+The ultimate goal of GooseOS is to run Quake III Arena with sound and LAN multiplayer on two physical computers running GooseOS.
+
+Quake and Quake II are intermediate milestones.
+
+See the [project roadmap](docs/ROADMAP.md) for more details.
 
 ## Project Structure
 
@@ -86,3 +94,9 @@ To create a bootable USB drive (raw `dd` mode supporting both BIOS and UEFI):
    ```
 
 > **Note:** To boot on real hardware, disable **Secure Boot** in your UEFI firmware settings.
+
+## Contributing
+
+GooseOS is a personal educational and engineering project. At this stage, external pull requests are not accepted.
+
+Feedback, technical discussions, bug reports, and suggestions are welcome.

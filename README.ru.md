@@ -4,13 +4,21 @@
   <img src="https://img.shields.io/github/actions/workflow/status/UshakovSergeySergey/goose-os/build.yml?branch=main&label=Build%20GooseOS&logo=github" alt="Build GooseOS" width="310">
 </a>
 
-*Read in English: [README.md](README.md) · Дорожная карта проекта: [ROADMAP.ru.md](docs/ROADMAP.ru.md)*
+*Read in English: [README.md](README.md) · Дорожная карта проекта: [ROADMAP.ru.md](docs/ROADMAP.ru.md) · Блог о разработке: [Трипл фолт](https://t.me/+nXGP9_HFbawxZDEy)*
 
 ![Обзор GooseOS](docs/preview.png)
 
 Учебное 64-битное ядро операционной системы на freestanding C++20 для архитектуры `x86_64`, использующее загрузчик **Limine** (`v12.11.1`, ревизия протокола `6`).
 
 > **Примечание:** в версии `GooseOS v0.4.0` базовая ревизия протокола Limine в `src/main.cpp` временно понижена с `6` до `4`, чтобы аппаратные прерывания от контроллера `8259 PIC` и таймера `PIT` напрямую доходили до процессора. После реализации менеджера виртуальной памяти (`VMM`) и драйверов `Local APIC` / `IOAPIC` ядро перейдёт на `APIC` и вернётся к ревизии `6`.
+
+## Цель проекта
+
+Конечная цель GooseOS — запуск Quake III Arena со звуком и возможностью игры по локальной сети на двух реальных компьютерах под управлением GooseOS.
+
+Промежуточные этапы — запуск Quake и Quake II.
+
+Подробнее в [дорожной карте проекта](docs/ROADMAP.ru.md).
 
 ## Структура проекта
 
@@ -90,3 +98,9 @@ sudo apt update && sudo apt install -y clang lld cmake xorriso qemu-system-x86 c
    ```
 
 > **Примечание:** для запуска на реальном ПК в настройках UEFI необходимо отключить **Secure Boot**.
+
+## Участие в разработке
+
+GooseOS — личный учебный и инженерный проект. На данном этапе сторонние Pull Request не принимаются.
+
+При этом я открыт к техническим обсуждениям, замечаниям, сообщениям об ошибках и предложениям.
