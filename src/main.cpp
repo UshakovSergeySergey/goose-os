@@ -8,6 +8,7 @@
 #include "arch/x86_64/idt.hpp"
 #include "arch/x86_64/pit.hpp"
 #include "drivers/serial.hpp"
+#include "drivers/keyboard.hpp"
 #include "gfx/console.hpp"
 #include "lib/log.hpp"
 
@@ -72,6 +73,9 @@ extern "C" void kmain() {
 
   arch::ProgrammableIntervalTimer::initialize();
   lib::Log::ok() << "PIT timer initialized (" << arch::ProgrammableIntervalTimer::DEFAULT_FREQUENCY_HZ << " Hz)";
+
+  drivers::Keyboard::initialize();
+  lib::Log::ok() << "PS/2 keyboard initialized (IRQ 1)";
 
   arch::cpu::enableInterrupts();
   lib::Log::ok() << "Core kernel subsystems initialized";

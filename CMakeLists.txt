@@ -24,6 +24,7 @@ add_executable(kernel.elf
     src/arch/x86_64/isr.S
     src/arch/x86_64/pit.cpp
     src/drivers/serial.cpp
+    src/drivers/keyboard.cpp
     src/gfx/console.cpp
     src/gfx/panic_screen.cpp
     src/lib/log.cpp
