@@ -6,6 +6,173 @@ namespace gfx {
   static constexpr size_t PADDING_X = 16;
   static constexpr size_t PADDING_Y = 16;
   static constexpr size_t TAB_WIDTH = 4;
+  static constexpr size_t UNDERLINE_CURSOR_HEIGHT = 2;
+
+  bool Console::initialize(limine_framebuffer* frameBuffer,
+                           uint32_t foregroundColor,
+                           uint32_t backgroundColor) noexcept {
+    if (frameBuffer == nullptr || frameBuffer->address == nullptr || frameBuffer->bpp != 32) {
+      return false;
+    }
+
+    mBuffer = static_cast<uint32_t*>(frameBuffer->address);
+    mWidth = frameBuffer->width;
+    mHeight = frameBuffer->height;
+    mStride = frameBuffer->pitch / 4;
+
+    if (mWidth <= PADDING_X * 2 + font::GLYPH_WIDTH || mHeight <= PADDING_Y * 2 + font::GLYPH_HEIGHT) {
+      mBuffer = nullptr;
+      return false;
+    }
+
+    mMaxColumns = (mWidth - PADDING_X * 2) / font::GLYPH_WIDTH;
+    mMaxRows = (mHeight - PADDING_Y * 2) / font::GLYPH_HEIGHT;
+    mFgColor = foregroundColor;
+    mBgColor = backgroundColor;
+    mCursorVisible = true;
+    mCursorDrawn = false;
+    mCursorStyle = CursorStyle::Underline;
+
+    clear();
+    return true;
+  }
+
+  bool Console::isReady() noexcept {
+    return mBuffer != nullptr;
+  }
+
+  void Console::clear() noexcept {
+    if (!isReady()) {
+      return;
+    }
+
+    for (size_t row = 0; row < mHeight; ++row) {
+      for (size_t column = 0; column < mWidth; ++column) {
+        mBuffer[row * mStride + column] = mBgColor;
+      }
+    }
+
+    mCursorColumn = 0;
+    mCursorRow = 0;
+    mCursorDrawn = false;
+    showCursor();
+  }
+
+  void Console::setColors(uint32_t foregroundColor, uint32_t backgroundColor) noexcept {
+    hideCursor();
+    mFgColor = foregroundColor;
+    mBgColor = backgroundColor;
+    showCursor();
+  }
+
+  void Console::writeChar(char ch) noexcept {
+    if (!isReady()) {
+      return;
+    }
+
+    hideCursor();
+
+    switch (ch) {
+      case '\n':
+        newLine();
+        break;
+
+      case '\r':
+        mCursorColumn = 0;
+        break;
+
+      case '\b':
+        if (mCursorColumn > 0) {
+          --mCursorColumn;
+        }
+        break;
+
+      case '\t': {
+        size_t nextStop = (mCursorColumn / TAB_WIDTH + 1) * TAB_WIDTH;
+        if (nextStop > mMaxColumns) {
+          nextStop = mMaxColumns;
+        }
+        while (mCursorColumn < nextStop) {
+          drawGlyph(' ', mCursorColumn, mCursorRow);
+          ++mCursorColumn;
+          if (mCursorColumn >= mMaxColumns) {
+            newLine();
+            break;
+          }
+        }
+        break;
+      }
+
+      default:
+        drawGlyph(ch, mCursorColumn, mCursorRow);
+        ++mCursorColumn;
+        if (mCursorColumn >= mMaxColumns) {
+          newLine();
+        }
+        break;
+    }
+
+    showCursor();
+  }
+
+  uint32_t Console::foregroundColor() noexcept {
+    return mFgColor;
+  }
+
+  uint32_t Console::backgroundColor() noexcept {
+    return mBgColor;
+  }
+
+  size_t Console::maxColumns() noexcept {
+    return mMaxColumns;
+  }
+
+  size_t Console::maxRows() noexcept {
+    return mMaxRows;
+  }
+
+  void Console::setCursor(size_t column, size_t row) noexcept {
+    if (!isReady() || mMaxColumns == 0 || mMaxRows == 0) {
+      return;
+    }
+
+    hideCursor();
+    mCursorColumn = (column < mMaxColumns) ? column : (mMaxColumns - 1);
+    mCursorRow = (row < mMaxRows) ? row : (mMaxRows - 1);
+    showCursor();
+  }
+
+  size_t Console::cursorColumn() noexcept {
+    return mCursorColumn;
+  }
+
+  size_t Console::cursorRow() noexcept {
+    return mCursorRow;
+  }
+
+  void Console::setCursorVisible(bool visible) noexcept {
+    if (mCursorVisible == visible) {
+      return;
+    }
+
+    mCursorVisible = visible;
+
+    if (visible) {
+      showCursor();
+    } else {
+      hideCursor();
+    }
+  }
+
+  void Console::setCursorStyle(CursorStyle style) noexcept {
+    if (mCursorStyle == style) {
+      return;
+    }
+
+    hideCursor();
+    mCursorStyle = style;
+    showCursor();
+  }
 
   void Console::putPixel(size_t column, size_t row, uint32_t color) noexcept {
     if (column < mWidth && row < mHeight) {
@@ -30,6 +197,45 @@ namespace gfx {
         putPixel(startX + column, startY + row, isSet ? mFgColor : mBgColor);
       }
     }
+  }
+
+  void Console::invertCursorShape() noexcept {
+    if (!isReady() || mCursorColumn >= mMaxColumns || mCursorRow >= mMaxRows) {
+      return;
+    }
+
+    const size_t startX = PADDING_X + mCursorColumn * font::GLYPH_WIDTH;
+    const size_t startY = PADDING_Y + mCursorRow * font::GLYPH_HEIGHT;
+    const size_t topOffset = (mCursorStyle == CursorStyle::Block) ? 0 : (font::GLYPH_HEIGHT - UNDERLINE_CURSOR_HEIGHT);
+    const uint32_t xorMask = mFgColor ^ mBgColor;
+
+    for (size_t row = topOffset; row < font::GLYPH_HEIGHT; ++row) {
+      for (size_t column = 0; column < font::GLYPH_WIDTH; ++column) {
+        const size_t px = startX + column;
+        const size_t py = startY + row;
+        if (px < mWidth && py < mHeight) {
+          mBuffer[py * mStride + px] ^= xorMask;
+        }
+      }
+    }
+  }
+
+  void Console::hideCursor() noexcept {
+    if (!mCursorDrawn) {
+      return;
+    }
+
+    invertCursorShape();
+    mCursorDrawn = false;
+  }
+
+  void Console::showCursor() noexcept {
+    if (!mCursorVisible || mCursorDrawn) {
+      return;
+    }
+
+    invertCursorShape();
+    mCursorDrawn = true;
   }
 
   void Console::scrollUp() noexcept {
@@ -59,128 +265,6 @@ namespace gfx {
       scrollUp();
       mCursorRow = mMaxRows - 1;
     }
-  }
-
-  bool Console::initialize(limine_framebuffer* frameBuffer,
-                           uint32_t foregroundColor,
-                           uint32_t backgroundColor) noexcept {
-    if (frameBuffer == nullptr || frameBuffer->address == nullptr || frameBuffer->bpp != 32) {
-      return false;
-    }
-
-    mBuffer = static_cast<uint32_t*>(frameBuffer->address);
-    mWidth = frameBuffer->width;
-    mHeight = frameBuffer->height;
-    mStride = frameBuffer->pitch / 4;
-
-    if (mWidth <= PADDING_X * 2 + font::GLYPH_WIDTH || mHeight <= PADDING_Y * 2 + font::GLYPH_HEIGHT) {
-      mBuffer = nullptr;
-      return false;
-    }
-
-    mMaxColumns = (mWidth - PADDING_X * 2) / font::GLYPH_WIDTH;
-    mMaxRows = (mHeight - PADDING_Y * 2) / font::GLYPH_HEIGHT;
-    mFgColor = foregroundColor;
-    mBgColor = backgroundColor;
-
-    clear();
-    return true;
-  }
-
-  bool Console::isReady() noexcept {
-    return mBuffer != nullptr;
-  }
-
-  void Console::clear() noexcept {
-    if (!isReady()) {
-      return;
-    }
-
-    for (size_t row = 0; row < mHeight; ++row) {
-      for (size_t column = 0; column < mWidth; ++column) {
-        mBuffer[row * mStride + column] = mBgColor;
-      }
-    }
-
-    mCursorColumn = 0;
-    mCursorRow = 0;
-  }
-
-  void Console::setColors(uint32_t foregroundColor, uint32_t backgroundColor) noexcept {
-    mFgColor = foregroundColor;
-    mBgColor = backgroundColor;
-  }
-
-  void Console::writeChar(char ch) noexcept {
-    if (!isReady()) {
-      return;
-    }
-
-    switch (ch) {
-      case '\n':
-        newLine();
-        return;
-
-      case '\r':
-        mCursorColumn = 0;
-        return;
-
-      case '\t': {
-        size_t nextStop = (mCursorColumn / TAB_WIDTH + 1) * TAB_WIDTH;
-        if (nextStop > mMaxColumns) {
-          nextStop = mMaxColumns;
-        }
-        while (mCursorColumn < nextStop) {
-          writeChar(' ');
-          if (mCursorColumn == 0) {
-            break;
-          }
-        }
-        return;
-      }
-
-      default: {
-        drawGlyph(ch, mCursorColumn, mCursorRow);
-        ++mCursorColumn;
-        if (mCursorColumn >= mMaxColumns) {
-          newLine();
-        }
-        return;
-      }
-    }
-  }
-
-  uint32_t Console::foregroundColor() noexcept {
-    return mFgColor;
-  }
-
-  uint32_t Console::backgroundColor() noexcept {
-    return mBgColor;
-  }
-
-  size_t Console::maxColumns() noexcept {
-    return mMaxColumns;
-  }
-
-  size_t Console::maxRows() noexcept {
-    return mMaxRows;
-  }
-
-  void Console::setCursor(size_t column, size_t row) noexcept {
-    if (!isReady() || mMaxColumns == 0 || mMaxRows == 0) {
-      return;
-    }
-
-    mCursorColumn = (column < mMaxColumns) ? column : (mMaxColumns - 1);
-    mCursorRow = (row < mMaxRows) ? row : (mMaxRows - 1);
-  }
-
-  size_t Console::cursorColumn() noexcept {
-    return mCursorColumn;
-  }
-
-  size_t Console::cursorRow() noexcept {
-    return mCursorRow;
   }
 
 }  // namespace gfx

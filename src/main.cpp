@@ -11,6 +11,7 @@
 #include "drivers/keyboard.hpp"
 #include "gfx/console.hpp"
 #include "lib/log.hpp"
+#include "kernel/shell.hpp"
 
 namespace {
 
@@ -80,14 +81,11 @@ extern "C" void kmain() {
   arch::cpu::enableInterrupts();
   lib::Log::ok() << "Core kernel subsystems initialized";
 
-  for (int i = 1; i <= 5; ++i) {
-    arch::ProgrammableIntervalTimer::sleepMilliseconds(500);
-    lib::Log::info() << "Timer check #" << i << " | ticks = " << arch::ProgrammableIntervalTimer::ticks()
-                     << " | uptime = " << arch::ProgrammableIntervalTimer::uptimeMilliseconds() << " ms";
-  }
-
-  lib::Log::warning() << "Triggering intentional #BP (int3) to verify Kernel Panic...";
-  asm volatile("int3");
+  // Shell owns ~4.5 KB of internal line and command history buffers.
+  // Place it in static storage (.bss) rather than on the fixed-size Limine boot stack (64 KB)
+  // to avoid stack overflow until a dynamic kernel heap allocator is available.
+  static kernel::Shell shell;
+  shell.run();
 
   arch::cpu::halt();
 }

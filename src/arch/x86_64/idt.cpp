@@ -103,6 +103,14 @@ namespace arch {
     }
   }
 
+  void InterruptDescriptorTable::invalidate() noexcept {
+    constexpr DescriptorTablePointer nullIdtr{
+      .limit = 0,
+      .base = 0,
+    };
+    asm volatile("lidt %0" : : "m"(nullIdtr) : "memory");
+  }
+
   InterruptDescriptorTable::GateDescriptor InterruptDescriptorTable::makeGate(uint64_t handlerAddress,
                                                                               uint8_t typeAttributes,
                                                                               uint8_t istIndex) noexcept {

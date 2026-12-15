@@ -128,6 +128,8 @@ namespace {
       arch::cpu::halt();
     }
 
+    gfx::Console::setCursorVisible(false);
+
     if (gfx::PanicScreen::canRender()) {
       gfx::PanicScreen::render(message, frame);
       arch::cpu::halt();

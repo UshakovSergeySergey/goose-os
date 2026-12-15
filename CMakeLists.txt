@@ -29,6 +29,8 @@ add_executable(kernel.elf
     src/gfx/panic_screen.cpp
     src/lib/log.cpp
     src/kernel/panic.cpp
+    src/kernel/shell.cpp
+    src/kernel/shell_commands.cpp
 )
 
 target_include_directories(kernel.elf PRIVATE

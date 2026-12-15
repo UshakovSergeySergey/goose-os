@@ -9,6 +9,11 @@ namespace gfx {
 
   class Console : public lib::TextOutput<Console> {
    public:
+    enum class CursorStyle : uint8_t {
+      Underline,  // Insert mode (_)
+      Block,      // Overwrite mode (full cell)
+    };
+
     // Basic 32-bit XRGB color palette
     static inline constexpr uint32_t COLOR_BLACK = 0x00000000;
     static inline constexpr uint32_t COLOR_WHITE = 0x00FFFFFF;
@@ -38,9 +43,15 @@ namespace gfx {
     static size_t cursorColumn() noexcept;
     static size_t cursorRow() noexcept;
 
+    static void setCursorVisible(bool visible) noexcept;
+    static void setCursorStyle(CursorStyle style) noexcept;
+
    private:
     static void putPixel(size_t column, size_t row, uint32_t color) noexcept;
     static void drawGlyph(char ch, size_t column, size_t row) noexcept;
+    static void invertCursorShape() noexcept;
+    static void hideCursor() noexcept;
+    static void showCursor() noexcept;
     static void scrollUp() noexcept;
     static void newLine() noexcept;
 
@@ -54,6 +65,9 @@ namespace gfx {
     static inline size_t mCursorRow = 0;
     static inline uint32_t mFgColor = COLOR_WHITE;
     static inline uint32_t mBgColor = COLOR_SLATE;
+    static inline bool mCursorVisible = true;
+    static inline bool mCursorDrawn = false;
+    static inline CursorStyle mCursorStyle = CursorStyle::Underline;
   };
 
 }  // namespace gfx

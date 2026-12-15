@@ -45,6 +45,7 @@ namespace arch {
     static void registerHandler(uint8_t interruptVector, InterruptHandler handler) noexcept;
     static void unregisterHandler(uint8_t interruptVector) noexcept;
     static void handleInterrupt(InterruptFrame& frame) noexcept;
+    static void invalidate() noexcept;
 
     static constexpr size_t INTERRUPT_COUNT = 256;
 

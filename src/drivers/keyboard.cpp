@@ -15,7 +15,6 @@ namespace {
     constexpr uint8_t EXTENDED_E1 = 0xE1;
     constexpr uint8_t RELEASE_MASK = 0x80;
 
-    constexpr uint8_t BAT_OK = 0xAA;
     constexpr uint8_t ACK = 0xFA;
     constexpr uint8_t RESEND = 0xFE;
     constexpr uint8_t ERROR_00 = 0x00;
@@ -192,73 +191,75 @@ namespace drivers {
   }
 
   void Keyboard::handleInterrupt() noexcept {
-    const uint8_t rawByte = arch::port::read<uint8_t>(DATA_PORT);
+    while ((arch::port::read<uint8_t>(STATUS_PORT) & ps2::STATUS_OUTPUT_FULL) != 0) {
+      const uint8_t rawByte = arch::port::read<uint8_t>(DATA_PORT);
 
-    // Handle multi-byte sequences (e.g. 6-byte Pause/Break starting with 0xE1)
-    if (mIgnoreBytes > 0) {
-      // Reset sequence if a new prefix or reset byte arrives mid-packet
-      if (rawByte == ps2::EXTENDED_E0 || rawByte == ps2::EXTENDED_E1 || rawByte == ps2::BAT_OK) {
-        mIgnoreBytes = 0;
-      } else {
-        --mIgnoreBytes;
-        return;
+      // Handle multi-byte sequences (e.g. 6-byte Pause/Break starting with 0xE1)
+      if (mIgnoreBytes > 0) {
+        // Reset sequence if a new prefix or reset byte arrives mid-packet
+        if (rawByte == ps2::EXTENDED_E0 || rawByte == ps2::EXTENDED_E1) {
+          mIgnoreBytes = 0;
+        } else {
+          --mIgnoreBytes;
+          continue;
+        }
       }
-    }
 
-    // Handle PS/2 protocol status/response bytes
-    if (rawByte == ps2::BAT_OK || rawByte == ps2::ACK || rawByte == ps2::RESEND || rawByte == ps2::ERROR_00 ||
-        rawByte == ps2::ERROR_FF) {
-      mExtendedPrefix = false;
-      return;
-    }
-
-    if (rawByte == ps2::EXTENDED_E0) {
-      mExtendedPrefix = true;
-      return;
-    }
-
-    if (rawByte == ps2::EXTENDED_E1) {
-      // Pause/Break sends 0xE1 0x1D 0x45 0xE1 0x9D 0xC5; emit Pause press and skip remaining 5 bytes
-      mExtendedPrefix = false;
-      mIgnoreBytes = 5;
-      mEventBuffer.push(KeyEvent{ //
-                                  .code = KeyCode::Pause,
-                                  .ascii = '\0',
-                                  .modifiers = mModifiers,
-                                  .pressed = true });
-      return;
-    }
-
-    const bool pressed = (rawByte & ps2::RELEASE_MASK) == 0;
-    const uint8_t makeCode = rawByte & ~ps2::RELEASE_MASK;
-
-    KeyCode code = KeyCode::Unknown;
-    if (mExtendedPrefix) {
-      mExtendedPrefix = false;
-      const auto extendedScanCode = static_cast<ScanCode>(makeCode);
-      // Ignore fake LeftShift/RightShift (0x2A / 0x36) sent around PrintScreen and NumLock navigation keys
-      if (extendedScanCode == ScanCode::LeftShift || extendedScanCode == ScanCode::RightShift) {
-        return;
+      // Filter PS/2 protocol status/response bytes.
+      // Note: 0xAA in Scan Code Set 1 is LeftShift release (0x2A | 0x80), so it must not be ignored here.
+      if (rawByte == ps2::ACK || rawByte == ps2::RESEND || rawByte == ps2::ERROR_00 || rawByte == ps2::ERROR_FF) {
+        mExtendedPrefix = false;
+        continue;
       }
-      code = translateExtendedScancode(extendedScanCode);
-    } else if (makeCode < (sizeof(BASE_SCANCODE_MAP) / sizeof(BASE_SCANCODE_MAP[0]))) {
-      code = BASE_SCANCODE_MAP[makeCode];
+
+      if (rawByte == ps2::EXTENDED_E0) {
+        mExtendedPrefix = true;
+        continue;
+      }
+
+      if (rawByte == ps2::EXTENDED_E1) {
+        // Pause/Break sends 0xE1 0x1D 0x45 0xE1 0x9D 0xC5; emit Pause press and skip remaining 5 bytes
+        mExtendedPrefix = false;
+        mIgnoreBytes = 5;
+        mEventBuffer.push(KeyEvent{ //
+                                    .code = KeyCode::Pause,
+                                    .ascii = '\0',
+                                    .modifiers = mModifiers,
+                                    .pressed = true });
+        continue;
+      }
+
+      const bool pressed = (rawByte & ps2::RELEASE_MASK) == 0;
+      const uint8_t makeCode = rawByte & ~ps2::RELEASE_MASK;
+
+      KeyCode code = KeyCode::Unknown;
+      if (mExtendedPrefix) {
+        mExtendedPrefix = false;
+        const auto extendedScanCode = static_cast<ScanCode>(makeCode);
+        // Ignore fake LeftShift/RightShift (0x2A / 0x36) sent around PrintScreen and NumLock navigation keys
+        if (extendedScanCode == ScanCode::LeftShift || extendedScanCode == ScanCode::RightShift) {
+          continue;
+        }
+        code = translateExtendedScancode(extendedScanCode);
+      } else if (makeCode < (sizeof(BASE_SCANCODE_MAP) / sizeof(BASE_SCANCODE_MAP[0]))) {
+        code = BASE_SCANCODE_MAP[makeCode];
+      }
+
+      if (code == KeyCode::Unknown) {
+        continue;
+      }
+
+      updateModifiers(code, pressed);
+
+      const char ascii = pressed ? translateToAscii(code, mModifiers) : '\0';
+
+      mEventBuffer.push(KeyEvent{
+          .code = code,
+          .ascii = ascii,
+          .modifiers = mModifiers,
+          .pressed = pressed,
+      });
     }
-
-    if (code == KeyCode::Unknown) {
-      return;
-    }
-
-    updateModifiers(code, pressed);
-
-    const char ascii = pressed ? translateToAscii(code, mModifiers) : '\0';
-
-    mEventBuffer.push(KeyEvent{
-        .code = code,
-        .ascii = ascii,
-        .modifiers = mModifiers,
-        .pressed = pressed,
-    });
   }
 
   bool Keyboard::hasEvents() noexcept {
