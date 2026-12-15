@@ -111,6 +111,30 @@ namespace {
   }
 
   void cmdCpuId(const char*) noexcept {
+    const arch::cpu::CpuInfo cpuInfo = arch::cpu::queryInfo();
+
+    gfx::Console::write("Vendor   : ");
+    gfx::Console::write(cpuInfo.vendor);
+    gfx::Console::writeChar('\n');
+
+    gfx::Console::write("Model    : ");
+    gfx::Console::write(cpuInfo.model);
+    gfx::Console::writeChar('\n');
+
+    gfx::Console::write("Features :");
+    // clang-format off
+    if (cpuInfo.features.apic)        gfx::Console::write(" APIC");
+    if (cpuInfo.features.mmx)         gfx::Console::write(" MMX");
+    if (cpuInfo.features.sse)         gfx::Console::write(" SSE");
+    if (cpuInfo.features.sse2)        gfx::Console::write(" SSE2");
+    if (cpuInfo.features.sse3)        gfx::Console::write(" SSE3");
+    if (cpuInfo.features.ssse3)       gfx::Console::write(" SSSE3");
+    if (cpuInfo.features.sse41)       gfx::Console::write(" SSE4.1");
+    if (cpuInfo.features.sse42)       gfx::Console::write(" SSE4.2");
+    if (cpuInfo.features.avx)         gfx::Console::write(" AVX");
+    if (cpuInfo.features.hypervisor)  gfx::Console::write(" HYPERVISOR");
+    // clang-format on
+    gfx::Console::writeChar('\n');
   }
 
   constexpr kernel::ShellCommand COMMANDS[] = {

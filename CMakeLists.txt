@@ -23,6 +23,7 @@ add_executable(kernel.elf
     src/arch/x86_64/idt.cpp
     src/arch/x86_64/isr.S
     src/arch/x86_64/pit.cpp
+    src/arch/x86_64/cpu.cpp
     src/drivers/serial.cpp
     src/drivers/keyboard.cpp
     src/gfx/console.cpp
