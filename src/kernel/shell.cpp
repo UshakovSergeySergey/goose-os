@@ -111,6 +111,7 @@ namespace kernel {
     mLineLength = 0;
     mCursorPosition = 0;
     mLineBuffer[0] = '\0';
+    mDraftBuffer[0] = '\0';
     mHistoryBrowseOffset = 0;
     printPrompt();
   }
@@ -232,6 +233,7 @@ namespace kernel {
     mLineLength = 0;
     mCursorPosition = 0;
     mLineBuffer[0] = '\0';
+    mDraftBuffer[0] = '\0';
     mHistoryBrowseOffset = 0;
 
     printPrompt();
@@ -290,6 +292,10 @@ namespace kernel {
       return;
     }
 
+    if (mHistoryBrowseOffset == 0) {
+      lib::copyString(mDraftBuffer, mLineBuffer);
+    }
+
     ++mHistoryBrowseOffset;
 
     restoreHistoryEntry();
@@ -303,7 +309,7 @@ namespace kernel {
     --mHistoryBrowseOffset;
 
     if (mHistoryBrowseOffset == 0) {
-      replaceInputCommandLine("");
+      replaceInputCommandLine(mDraftBuffer);
       return;
     }
 

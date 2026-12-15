@@ -45,6 +45,7 @@ namespace kernel {
     bool mOverwriteMode = false;
 
     char mLineBuffer[MAX_LINE_LENGTH]{};
+    char mDraftBuffer[MAX_LINE_LENGTH]{};
     size_t mLineLength = 0;
     size_t mCursorPosition = 0;
 
