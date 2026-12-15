@@ -48,6 +48,8 @@ namespace kernel {
 
   void Shell::printPrompt() noexcept {
     gfx::Console::write("goose> ");
+    mInputStartColumn = gfx::Console::cursorColumn();
+    mInputStartRow = gfx::Console::cursorRow();
   }
 
   void Shell::handleKeyEvent(const drivers::KeyEvent& event) noexcept {
@@ -72,8 +74,19 @@ namespace kernel {
   void Shell::insertChar(char ch) noexcept {
     if (mOverwriteMode && mCursorPosition < mLineLength) {
       mLineBuffer[mCursorPosition] = ch;
-      ++mCursorPosition;
+      const size_t rowBefore = gfx::Console::cursorRow();
       gfx::Console::writeChar(ch);
+      ++mCursorPosition;
+
+      // If overwriting the last character at the bottom-right corner triggered scrollUp()
+      if (mCursorPosition == mLineLength && gfx::Console::cursorColumn() == 0 &&
+          rowBefore == gfx::Console::cursorRow()) {
+        if (mInputStartRow > 0) {
+          --mInputStartRow;
+        }
+      }
+
+      syncScreenCursor();
       return;
     }
 
@@ -91,18 +104,14 @@ namespace kernel {
 
     redrawFromCursor(previousLength);
     ++mCursorPosition;
-    for (size_t i = mCursorPosition; i < mLineLength; ++i) {
-      gfx::Console::writeChar('\b');
-    }
+    syncScreenCursor();
   }
 
   void Shell::clearScreen() noexcept {
     gfx::Console::clear();
     printPrompt();
     gfx::Console::write(mLineBuffer);
-    for (size_t i = mCursorPosition; i < mLineLength; ++i) {
-      gfx::Console::writeChar('\b');
-    }
+    syncScreenCursor();
   }
 
   void Shell::cancelLine() noexcept {
@@ -144,14 +153,8 @@ namespace kernel {
     if (targetPosition > mLineLength) {
       targetPosition = mLineLength;
     }
-    while (mCursorPosition > targetPosition) {
-      --mCursorPosition;
-      gfx::Console::writeChar('\b');
-    }
-    while (mCursorPosition < targetPosition) {
-      gfx::Console::writeChar(mLineBuffer[mCursorPosition]);
-      ++mCursorPosition;
-    }
+    mCursorPosition = targetPosition;
+    syncScreenCursor();
   }
 
   void Shell::moveCursor(ptrdiff_t direction, bool byWord) noexcept {
@@ -182,7 +185,6 @@ namespace kernel {
       return;
     }
     --mCursorPosition;
-    gfx::Console::writeChar('\b');
     deleteCharAtCursor();
   }
 
@@ -201,12 +203,31 @@ namespace kernel {
     --mLineLength;
 
     redrawFromCursor(previousLength);
-    for (size_t i = mCursorPosition; i < mLineLength; ++i) {
-      gfx::Console::writeChar('\b');
-    }
+  }
+
+  void Shell::syncScreenCursor() noexcept {
+    const size_t maxColumns = gfx::Console::maxColumns();
+    const size_t totalOffset = mInputStartColumn + mCursorPosition;
+    const size_t targetColumn = totalOffset % maxColumns;
+    const size_t targetRow = mInputStartRow + (totalOffset / maxColumns);
+    gfx::Console::setCursor(targetColumn, targetRow);
   }
 
   void Shell::redrawFromCursor(size_t previousRenderedLength) noexcept {
+    const size_t maxColumns = gfx::Console::maxColumns();
+    const size_t maxRows = gfx::Console::maxRows();
+
+    // If the command wraps past the bottom row, the console will scroll upward;
+    // adjust mInputStartRow so screen coordinates stay aligned with the scrolled text.
+    const size_t endOffset = mInputStartColumn + mLineLength;
+    const size_t endRow = mInputStartRow + (endOffset / maxColumns);
+    if (endRow >= maxRows) {
+      const size_t scrollLines = endRow - maxRows + 1;
+      mInputStartRow = (mInputStartRow > scrollLines) ? (mInputStartRow - scrollLines) : 0;
+    }
+
+    syncScreenCursor();
+
     for (size_t i = mCursorPosition; i < mLineLength; ++i) {
       gfx::Console::writeChar(mLineBuffer[i]);
     }
@@ -215,9 +236,8 @@ namespace kernel {
     for (size_t i = 0; i < extraChars; ++i) {
       gfx::Console::writeChar(' ');
     }
-    for (size_t i = 0; i < extraChars; ++i) {
-      gfx::Console::writeChar('\b');
-    }
+
+    syncScreenCursor();
   }
 
   void Shell::handleEnter() noexcept {
@@ -329,6 +349,7 @@ namespace kernel {
 
     redrawFromCursor(previousLength);
     mCursorPosition = mLineLength;
+    syncScreenCursor();
   }
 
   void Shell::toggleOverwriteMode() noexcept {
@@ -393,9 +414,7 @@ namespace kernel {
     gfx::Console::writeChar('\n');
     printPrompt();
     gfx::Console::write(mLineBuffer);
-    for (size_t i = mCursorPosition; i < mLineLength; ++i) {
-      gfx::Console::writeChar('\b');
-    }
+    syncScreenCursor();
   }
 
 }  // namespace kernel

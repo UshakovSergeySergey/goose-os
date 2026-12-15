@@ -28,6 +28,7 @@ namespace kernel {
     void handleBackspace() noexcept;
     void handleDelete() noexcept;
     void deleteCharAtCursor() noexcept;
+    void syncScreenCursor() noexcept;
     void redrawFromCursor(size_t previousRenderedLength) noexcept;
     void handleEnter() noexcept;
     void recordHistory(const char* commandLine) noexcept;
@@ -48,6 +49,8 @@ namespace kernel {
     char mDraftBuffer[MAX_LINE_LENGTH]{};
     size_t mLineLength = 0;
     size_t mCursorPosition = 0;
+    size_t mInputStartColumn = 0;
+    size_t mInputStartRow = 0;
 
     char mHistory[HISTORY_CAPACITY][MAX_LINE_LENGTH]{};
     size_t mHistoryCount = 0;
