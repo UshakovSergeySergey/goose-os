@@ -24,7 +24,7 @@ The primary goal of GooseOS is to build a full-featured 64-bit (`x86_64`) operat
   * **Goal:** take control of CPU memory protection, hardware interrupts, system timekeeping, and critical CPU exceptions.
   * **Tasks:** Global Descriptor Table (`GDT` for `Ring 0`/`Ring 3`) and `TSS` with an `IST1` stack for Double Faults, `8259 PIC` remapping (`IRQ 0..15` -> vectors `32..47`), 256-vector `IDT` with assembly `ISR` stubs, `8253/8254 PIT` system timer (`1000 Hz`), and Kernel Panic screen with a full register dump.
 
-* [🔴] **Milestone 5 (`v0.5.0`) — Keyboard (`PS/2`) + Interactive `Kernel Shell`**
+* [🟢] **Milestone 5 (`v0.5.0`) — Keyboard (`PS/2`) + Interactive `Kernel Shell`**
   * **Goal:** add text input to the OS and allow controlling the system from the console.
   * **Tasks:** `8042 PS/2` controller and keyboard driver (`IRQ 1`, scancode decoding, `Shift`/`CapsLock`, ring buffer of key press/release events) + command `Shell` with the `goose> ` prompt, line editing, and initial built-in utilities (`help`, `clear`, `uptime`, `echo`, `cpuid`, `reboot`, `panic`).
 
@@ -81,5 +81,5 @@ The primary goal of GooseOS is to build a full-featured 64-bit (`x86_64`) operat
 
 ## Technical Debt (TODO)
 
-* Extract the death / kernel panic screen (`Kernel Panic`) into dedicated files (`panic.hpp`, `panic.cpp`)
 * Implement `APIC` drivers and restore the Limine protocol base revision to `6`
+* Add a circular scrollback buffer to `gfx::Console` so very long commands exceeding screen height do not lose top lines permanently on `scrollUp()` and can be scrolled back

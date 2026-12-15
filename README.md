@@ -6,11 +6,11 @@
 
 *Читать на русском: [README.ru.md](README.ru.md) · Project Roadmap: [ROADMAP.md](docs/ROADMAP.md) · Development Blog (RU): [Triple Fault](https://t.me/+nXGP9_HFbawxZDEy)*
 
-![GooseOS Preview](docs/preview.png)
+![GooseOS Preview](docs/preview.webp)
 
 An educational 64-bit `x86_64` operating system kernel written from scratch in freestanding C++20 using the **Limine** boot protocol (`v12.11.1`, base revision `6`).
 
-> **Note:** In `GooseOS v0.4.0`, the Limine base revision in `src/main.cpp` is temporarily lowered from `6` to `4` so legacy `8259 PIC` and `PIT` interrupts pass through to the CPU. Once virtual memory management (`VMM`) and `Local APIC` / `IOAPIC` drivers are implemented, the kernel will switch to `APIC` and restore base revision `6`.
+> **Note:** Since `GooseOS v0.4.0`, the Limine base revision in `src/main.cpp` is temporarily set to `4` so legacy `8259 PIC`, `PIT`, and `PS/2` interrupts pass through to the CPU. Once virtual memory management (`VMM`) and `Local APIC` / `IOAPIC` drivers are implemented, the kernel will switch to `APIC` and restore base revision `6`.
 
 ## Project Goal
 
@@ -22,18 +22,27 @@ See the [project roadmap](docs/ROADMAP.md) for more details.
 
 ## Project Structure
 
-* `src/main.cpp` — kernel entry point (`kmain`) and core subsystem initialization (`GDT`, `PIC`, `IDT`, `PIT`).
-* `src/arch/x86_64/cpu.hpp` — low-level CPU control primitives (`cli`, `sti`, `hlt`, `pause`).
+* `src/main.cpp` — kernel entry point (`kmain`), core subsystem initialization (`GDT`, `PIC`, `IDT`, `PIT`, `PS/2 Keyboard`), and interactive shell launch.
+* `src/arch/x86_64/cpu.hpp` / `cpu.cpp` — low-level CPU control primitives (`cli`, `sti`, `hlt`, `pause`), system reboot cascade, and `CPUID` processor query (`queryInfo`).
 * `src/arch/x86_64/port.hpp` — type-safe x86 I/O port access (`read<T>`, `write<T>`, `wait`).
 * `src/arch/x86_64/descriptor_table.hpp` — pointer wrapper (size and base address) used to load the `GDT` and `IDT` into the CPU's `GDTR` and `IDTR` registers.
 * `src/arch/x86_64/gdt.hpp` / `gdt.cpp` / `gdt.S` — Global Descriptor Table (`GDT` with code and data segments for `Ring 0` and `Ring 3` privilege levels) and Task State Segment (`TSS`) with a dedicated `IST1` for `Double Fault`.
 * `src/arch/x86_64/pic.hpp` / `pic.cpp` — `Intel 8259 PIC` interrupt controller driver remapping hardware `IRQ 0..15` to `IDT 32..47` interrupt vectors.
-* `src/arch/x86_64/idt.hpp` / `idt.cpp` / `isr.S` — 256-vector Interrupt Descriptor Table (`IDT`), assembly `ISR` stubs (`isrStub0..255`), and an unhandled CPU exception handler with a full register dump (`Kernel panic` screen).
+* `src/arch/x86_64/idt.hpp` / `idt.cpp` / `isr.S` — 256-vector Interrupt Descriptor Table (`IDT`), assembly `ISR` stubs (`isrStub0..255`), and interrupt/exception dispatching.
 * `src/arch/x86_64/pit.hpp` / `pit.cpp` — Intel `8253/8254 PIT` system timer driver (`1000 Hz`); tracks system uptime and suspends execution for a given number of milliseconds (`sleepMilliseconds`).
 * `src/arch/x86_64/linker.ld` — Higher Half Kernel (`0xffffffff80000000`) linker script with 4 KB page alignment.
-* `src/drivers/serial.hpp` / `serial.cpp` — UART 16550 (`COM1`) serial port driver for early kernel logging.
+* `src/drivers/serial.hpp` / `serial.cpp` — UART 16550 (`COM1`) serial port driver for early kernel logging and panic diagnostics.
+* `src/drivers/key_event.hpp` — keyboard event, key code, and modifier key definitions.
+* `src/drivers/keyboard.hpp` / `keyboard.cpp` — `8042 PS/2` keyboard driver (`IRQ 1`) with Scan Code Set 1 decoding, `Shift`/`CapsLock` state tracking, and an interrupt-safe event ring buffer.
 * `src/gfx/font8x16.hpp` — 8x16 IBM VGA bitmap font table for framebuffer text rendering.
-* `src/gfx/console.hpp` / `console.cpp` — 32-bit XRGB linear framebuffer text console with scrolling and color support.
+* `src/gfx/console.hpp` / `console.cpp` — 32-bit XRGB linear framebuffer text console with scrolling, color support, and software XOR cursor (`Underline` / `Block`).
+* `src/gfx/panic_screen.hpp` / `panic_screen.cpp` — graphical Kernel Panic screen with a full CPU register dump and mascot ASCII art.
+* `src/kernel/panic.hpp` / `panic.cpp` — fatal kernel error and unhandled CPU exception handler with recursive triple-fault protection and serial/screen output.
+* `src/kernel/shell.hpp` / `shell.cpp` — interactive kernel shell (`goose> `) with line editing, multi-line wrapping, Tab completion, `Ctrl+L`/`Ctrl+C` shortcuts, and command history with input draft preservation.
+* `src/kernel/shell_commands.hpp` / `shell_commands.cpp` — built-in shell commands (`help`, `clear`, `version`, `uptime`, `echo`, `honk`, `panic`, `reboot`, `shutdown`, `cpuid`).
+* `src/lib/char.hpp` — ASCII character classification helpers (`isSpace`, `isAlpha`, `isDigit`, `isWordChar`, `isPrintable`).
+* `src/lib/ring_buffer.hpp` — fixed-capacity lock-free single-producer/single-consumer ring buffer template.
+* `src/lib/string.hpp` — freestanding string comparison, prefix matching, trimming, and bounded copy utilities.
 * `src/lib/text_output.hpp` — CRTP static polymorphism helper for string, decimal, and hexadecimal formatting.
 * `src/lib/log.hpp` / `log.cpp` — RAII stream logger (`Log::info()`, `ok()`, `warning()`, `error()`) mirroring output to both Serial and Console.
 * `src/lib/traits.hpp` — freestanding C++20 type traits and concepts.
