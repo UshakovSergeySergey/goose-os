@@ -29,9 +29,12 @@ add_executable(kernel.elf
     src/gfx/console.cpp
     src/gfx/panic_screen.cpp
     src/lib/log.cpp
+    src/kernel/random.cpp
     src/kernel/panic.cpp
     src/kernel/shell.cpp
     src/kernel/shell_commands.cpp
+    src/kernel/new_year/demo.cpp
+    src/kernel/new_year/scene.cpp
 )
 
 target_include_directories(kernel.elf PRIVATE
@@ -120,5 +123,7 @@ add_custom_target(run
         -cdrom ${ISO_FILE}
         -no-reboot
         -serial stdio
+        -display sdl
+        -device VGA,xres=1280,yres=800
     COMMENT "Running GooseOS in QEMU"
 )

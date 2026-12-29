@@ -1,4 +1,5 @@
 #include "kernel/shell_commands.hpp"
+#include "kernel/new_year/demo.hpp"
 #include "gfx/console.hpp"
 #include "arch/x86_64/pit.hpp"
 #include "arch/x86_64/cpu.hpp"
@@ -137,18 +138,23 @@ namespace {
     gfx::Console::writeChar('\n');
   }
 
+  void cmdNewYear(const char*) noexcept {
+    kernel::new_year::runDemo();
+  }
+
   constexpr kernel::ShellCommand COMMANDS[] = {
     // clang-format off
-    { .name = "help",       .usage = "help",        .description = "List all available shell commands",                 .handler = cmdHelp      },
-    { .name = "clear",      .usage = "clear",       .description = "Clear the console screen",                          .handler = cmdClear     },
-    { .name = "version",    .usage = "version",     .description = "Display GooseOS kernel version and build info",     .handler = cmdVersion   },
-    { .name = "uptime",     .usage = "uptime",      .description = "Show system uptime and PIT timer ticks",            .handler = cmdUptime    },
-    { .name = "echo",       .usage = "echo [text]", .description = "Print arguments back to the console",               .handler = cmdEcho      },
-    { .name = "honk",       .usage = "honk",        .description = "Summon the kernel goose",                           .handler = cmdHonk      },
-    { .name = "panic",      .usage = "panic",       .description = "Trigger an intentional CPU breakpoint exception",   .handler = cmdPanic     },
-    { .name = "reboot",     .usage = "reboot",      .description = "Restart the system",                                .handler = cmdReboot    },
-    { .name = "shutdown",   .usage = "shutdown",    .description = "Halt the CPU for safe power-off",                   .handler = cmdShutdown  },
-    { .name = "cpuid",      .usage = "cpuid",       .description = "Display CPU vendor, model name and features",       .handler = cmdCpuId     },
+    { .name = "help",       .usage = "help",        .description = "List all available shell commands",                   .handler = cmdHelp      },
+    { .name = "clear",      .usage = "clear",       .description = "Clear the console screen",                            .handler = cmdClear     },
+    { .name = "version",    .usage = "version",     .description = "Display GooseOS kernel version and build info",       .handler = cmdVersion   },
+    { .name = "uptime",     .usage = "uptime",      .description = "Show system uptime and PIT timer ticks",              .handler = cmdUptime    },
+    { .name = "echo",       .usage = "echo [text]", .description = "Print arguments back to the console",                 .handler = cmdEcho      },
+    { .name = "honk",       .usage = "honk",        .description = "Summon the kernel goose",                             .handler = cmdHonk      },
+    { .name = "panic",      .usage = "panic",       .description = "Trigger an intentional CPU breakpoint exception",     .handler = cmdPanic     },
+    { .name = "reboot",     .usage = "reboot",      .description = "Restart the system",                                  .handler = cmdReboot    },
+    { .name = "shutdown",   .usage = "shutdown",    .description = "Halt the CPU for safe power-off",                     .handler = cmdShutdown  },
+    { .name = "cpuid",      .usage = "cpuid",       .description = "Display CPU vendor, model name and features",         .handler = cmdCpuId     },
+    { .name = "newyear",    .usage = "newyear",     .description = "Launch the New Year pixel snow and fireworks scene",  .handler = cmdNewYear   },
     // clang-format on
   };
 

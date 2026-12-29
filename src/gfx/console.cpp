@@ -131,6 +131,30 @@ namespace gfx {
     return mMaxRows;
   }
 
+  size_t Console::width() noexcept {
+    return mWidth;
+  }
+
+  size_t Console::height() noexcept {
+    return mHeight;
+  }
+
+  void Console::fillRectangle(size_t x, size_t y, size_t width, size_t height, uint32_t color) noexcept {
+    if (!isReady() || x >= mWidth || y >= mHeight) {
+      return;
+    }
+
+    const size_t endColumn = (x + width < mWidth) ? (x + width) : mWidth;
+    const size_t endRow = (y + height < mHeight) ? (y + height) : mHeight;
+
+    for (size_t row = y; row < endRow; ++row) {
+      uint32_t* rowPtr = mBuffer + row * mStride;
+      for (size_t column = x; column < endColumn; ++column) {
+        rowPtr[column] = color;
+      }
+    }
+  }
+
   void Console::setCursor(size_t column, size_t row) noexcept {
     if (!isReady() || mMaxColumns == 0 || mMaxRows == 0) {
       return;

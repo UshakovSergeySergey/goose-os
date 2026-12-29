@@ -39,6 +39,10 @@ namespace gfx {
     static size_t maxColumns() noexcept;
     static size_t maxRows() noexcept;
 
+    static size_t width() noexcept;
+    static size_t height() noexcept;
+    static void fillRectangle(size_t x, size_t y, size_t width, size_t height, uint32_t color) noexcept;
+
     static void setCursor(size_t column, size_t row) noexcept;
     static size_t cursorColumn() noexcept;
     static size_t cursorRow() noexcept;
