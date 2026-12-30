@@ -39,7 +39,10 @@ See the [project roadmap](docs/ROADMAP.md) for more details.
 * `src/gfx/panic_screen.hpp` / `panic_screen.cpp` — graphical Kernel Panic screen with a full CPU register dump and mascot ASCII art.
 * `src/kernel/panic.hpp` / `panic.cpp` — fatal kernel error and unhandled CPU exception handler with recursive triple-fault protection and serial/screen output.
 * `src/kernel/shell.hpp` / `shell.cpp` — interactive kernel shell (`goose> `) with line editing, multi-line wrapping, Tab completion, `Ctrl+L`/`Ctrl+C` shortcuts, and command history with input draft preservation.
-* `src/kernel/shell_commands.hpp` / `shell_commands.cpp` — built-in shell commands (`help`, `clear`, `version`, `uptime`, `echo`, `honk`, `panic`, `reboot`, `shutdown`, `cpuid`).
+* `src/kernel/random.hpp` / `random.cpp` — fast `Xorshift32` pseudo-random number generator (`seedRandom`, `nextRandom`, `randomRange`) for kernel subsystems.
+* `src/kernel/shell_commands.hpp` / `shell_commands.cpp` — built-in shell commands (`help`, `clear`, `version`, `uptime`, `echo`, `honk`, `panic`, `reboot`, `shutdown`, `cpuid`, `newyear`).
+* `src/kernel/new_year/scene.hpp` / `scene.cpp` — procedural pixel-art winter scene generator and dirty-cell delta renderer.
+* `src/kernel/new_year/demo.hpp` / `demo.cpp` — interactive New Year pixel-art demo (`newyear`) with snowfall, wind drift, and fireworks.
 * `src/lib/char.hpp` — ASCII character classification helpers (`isSpace`, `isAlpha`, `isDigit`, `isWordChar`, `isPrintable`).
 * `src/lib/ring_buffer.hpp` — fixed-capacity lock-free single-producer/single-consumer ring buffer template.
 * `src/lib/string.hpp` — freestanding string comparison, prefix matching, trimming, and bounded copy utilities.

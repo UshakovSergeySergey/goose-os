@@ -39,7 +39,10 @@
 * `src/gfx/panic_screen.hpp` / `panic_screen.cpp` — графический экран `Kernel Panic` с полным дампом регистров процессора и ASCII-артом.
 * `src/kernel/panic.hpp` / `panic.cpp` — обработчик критических ошибок ядра и необработанных исключений CPU с защитой от повторного Triple Fault и выводом в Serial и на экран.
 * `src/kernel/shell.hpp` / `shell.cpp` — интерактивная командная оболочка (`goose> `) с редактированием строки, переносом длинных команд, автодополнением по `Tab`, горячими клавишами `Ctrl+L`/`Ctrl+C` и историей с сохранением черновика.
-* `src/kernel/shell_commands.hpp` / `shell_commands.cpp` — встроенные команды оболочки (`help`, `clear`, `version`, `uptime`, `echo`, `honk`, `panic`, `reboot`, `shutdown`, `cpuid`).
+* `src/kernel/random.hpp` / `random.cpp` — быстрый генератор псевдослучайных чисел `Xorshift32` (`seedRandom`, `nextRandom`, `randomRange`) для подсистем ядра.
+* `src/kernel/shell_commands.hpp` / `shell_commands.cpp` — встроенные команды оболочки (`help`, `clear`, `version`, `uptime`, `echo`, `honk`, `panic`, `reboot`, `shutdown`, `cpuid`, `newyear`).
+* `src/kernel/new_year/scene.hpp` / `scene.cpp` — процедурный генератор новогодней пиксель-арт сцены и delta-рендерер изменённых клеток.
+* `src/kernel/new_year/demo.hpp` / `demo.cpp` — интерактивная новогодняя демка (`newyear`) со снегопадом, ветром и салютами.
 * `src/lib/char.hpp` — функции классификации ASCII-символов (`isSpace`, `isAlpha`, `isDigit`, `isWordChar`, `isPrintable`).
 * `src/lib/ring_buffer.hpp` — шаблон кольцевого буфера фиксированной ёмкости.
 * `src/lib/string.hpp` — функции сравнения строк, проверки префикса, обрезки пробелов и безопасного копирования.
