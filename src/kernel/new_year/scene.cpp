@@ -74,7 +74,7 @@ namespace kernel::new_year {
           ColorIndex::StarMid,
         };
         const uint32_t step = animationTick / 12;
-        return SHADES[(phase + step) & 3u];
+        return SHADES[(phase + step) % 4u];
       }
     };
 
@@ -84,8 +84,8 @@ namespace kernel::new_year {
       uint8_t colorOffset = 0;
 
       ColorIndex currentColor(uint32_t animationTick) const noexcept {
-        const uint8_t shift = static_cast<uint8_t>((animationTick / 10) & 3u);
-        const uint8_t index = (colorOffset + shift) & 3u;
+        const uint8_t shift = static_cast<uint8_t>((animationTick / 10) % 4u);
+        const uint8_t index = (colorOffset + shift) % 4u;
         return static_cast<ColorIndex>(static_cast<uint8_t>(ColorIndex::GarlandRed) + index);
       }
     };
@@ -189,7 +189,7 @@ namespace kernel::new_year {
           sStars[sStarCount++] = Star{
             .x = static_cast<uint16_t>(sx),
             .y = static_cast<uint16_t>(sy),
-            .phase = static_cast<uint8_t>(kernel::nextRandom() & 3u),
+            .phase = static_cast<uint8_t>(kernel::nextRandom() % 4u),
           };
         }
       }
@@ -295,7 +295,7 @@ namespace kernel::new_year {
               sBulbs[sBulbCount++] = GarlandBulb{
                 .x = static_cast<uint16_t>(gx),
                 .y = static_cast<uint16_t>(gy + 1),
-                .colorOffset = static_cast<uint8_t>((bulbCounter + garland.colorOffset) & 3u),
+                .colorOffset = static_cast<uint8_t>((bulbCounter + garland.colorOffset) % 4u),
               };
               ++bulbCounter;
             }

@@ -145,7 +145,7 @@ namespace kernel::new_year {
           continue;
         }
 
-        if (sSnow[gy][gx] == SnowCell::Settled && ((kernel::nextRandom() & 1u) == 0)) {
+        if (sSnow[gy][gx] == SnowCell::Settled && ((kernel::nextRandom() % 2u) == 0)) {
           sSnow[gy][gx] = SnowCell::Empty;
         }
       }
@@ -169,74 +169,92 @@ namespace kernel::new_year {
       return 0;
     }
 
-    void updateSnow(uint32_t tick) noexcept {
+    void spawnSnowflakes() noexcept {
+      const size_t flakesPerTick = (sGridWidth / 80 > 4) ? (sGridWidth / 80) : 4;
+      for (size_t i = 0; i < flakesPerTick; ++i) {
+        const size_t sx = static_cast<size_t>(kernel::randomRange(1, static_cast<int32_t>(sGridWidth) - 2));
+        if (!isCellBlocked(static_cast<int32_t>(sx), 0)) {
+          sSnow[0][sx] = SnowCell::Falling;
+        }
+      }
     }
 
-    /*
-        void updateSnow(uint32_t tick) noexcept {
-          const size_t flakesPerTick = (sGridWidth / 80 > 4) ? (sGridWidth / 80) : 4;
-          for (size_t i = 0; i < flakesPerTick; ++i) {
-            const size_t sx = static_cast<size_t>(kernel::randomRange(1, static_cast<int32_t>(sGridWidth) - 2));
-            if (!isCellBlocked(static_cast<int32_t>(sx), 0)) {
-              sSnow[0][sx] = SnowCell::Falling;
-            }
-          }
+    void advanceSnowflake(int32_t x, int32_t y, int32_t wind) noexcept {
+      const SnowCell state = sSnow[y][x];
+      if (state == SnowCell::Empty) {
+        return;
+      }
 
-          const int32_t wind = currentWind(tick);
-          for (int32_t y = static_cast<int32_t>(sGridHeight) - 2; y >= 0; --y) {
-            const bool leftToRight = ((y + static_cast<int32_t>(tick)) & 1) == 0;
-            for (int32_t step = 1; step < static_cast<int32_t>(sGridWidth) - 1; ++step) {
-              const int32_t x = leftToRight ? step : (static_cast<int32_t>(sGridWidth) - 1 - step);
-              const SnowCell state = sSnow[y][x];
-              if (state == SnowCell::Empty) {
-                continue;
-              }
-
-              int32_t targetX = x;
-              if (state == SnowCell::Falling && wind != 0 && ((kernel::nextRandom() & 3u) == 0)) {
-                const int32_t driftedX = x + wind;
-                if (driftedX >= 1 && driftedX < static_cast<int32_t>(sGridWidth) - 1 && !isCellBlocked(driftedX, y)) {
-                  targetX = driftedX;
-                }
-              }
-
-              if (!isCellBlocked(targetX, y + 1)) {
-                sSnow[y][x] = SnowCell::Empty;
-                sSnow[y + 1][targetX] = SnowCell::Falling;
-                continue;
-              }
-
-              const bool tryLeft = (kernel::nextRandom() & 1u) == 0;
-              const int32_t dir1 = tryLeft ? (x - 1) : (x + 1);
-              const int32_t dir2 = tryLeft ? (x + 1) : (x - 1);
-
-              if (!isCellBlocked(dir1, y + 1)) {
-                sSnow[y][x] = SnowCell::Empty;
-                sSnow[y + 1][dir1] = SnowCell::Settled;
-              } else if (!isCellBlocked(dir2, y + 1)) {
-                sSnow[y][x] = SnowCell::Empty;
-                sSnow[y + 1][dir2] = SnowCell::Settled;
-              } else {
-                sSnow[y][x] = SnowCell::Settled;
-                if (y >= static_cast<int32_t>(sGridHeight) - 24 && !isCellBlocked(dir1, y) && isCellBlocked(dir1, y +
-       1)) { if ((kernel::nextRandom() % 3u) == 0) { sSnow[y][x] = SnowCell::Empty; sSnow[y][dir1] = SnowCell::Settled;
-                  }
-                }
-              }
-            }
-          }
-
-          // Wavy natural snowdrift cap (5..11 pixels above ground)
-          const size_t groundTop = sGridHeight - 14;
-          for (size_t x = 1; x + 1 < sGridWidth; ++x) {
-            const size_t wave = ((x / 12) + (x / 29)) % 7;
-            const size_t capY = (groundTop > 5 + wave) ? (groundTop - 5 - wave) : 1;
-            if (sSnow[capY][x] == SnowCell::Settled) {
-              sSnow[capY][x] = SnowCell::Empty;
-            }
-          }
+      int32_t targetX = x;
+      if (state == SnowCell::Falling && wind != 0 && ((kernel::nextRandom() % 4u) == 0)) {
+        const int32_t driftedX = x + wind;
+        if (driftedX >= 1 && driftedX < static_cast<int32_t>(sGridWidth) - 1 && !isCellBlocked(driftedX, y)) {
+          targetX = driftedX;
         }
-    */
+      }
+
+      if (!isCellBlocked(targetX, y + 1)) {
+        sSnow[y][x] = SnowCell::Empty;
+        sSnow[y + 1][targetX] = SnowCell::Falling;
+        return;
+      }
+
+      const bool tryLeft = (kernel::nextRandom() % 2u) == 0;
+      const int32_t dir1 = tryLeft ? (x - 1) : (x + 1);
+      const int32_t dir2 = tryLeft ? (x + 1) : (x - 1);
+
+      if (!isCellBlocked(dir1, y + 1)) {
+        sSnow[y][x] = SnowCell::Empty;
+        sSnow[y + 1][dir1] = SnowCell::Settled;
+        return;
+      }
+
+      if (!isCellBlocked(dir2, y + 1)) {
+        sSnow[y][x] = SnowCell::Empty;
+        sSnow[y + 1][dir2] = SnowCell::Settled;
+        return;
+      }
+
+      sSnow[y][x] = SnowCell::Settled;
+
+      if (y < static_cast<int32_t>(sGridHeight) - 24 || isCellBlocked(dir1, y) || !isCellBlocked(dir1, y + 1)) {
+        return;
+      }
+
+      if ((kernel::nextRandom() % 3u) == 0) {
+        sSnow[y][x] = SnowCell::Empty;
+        sSnow[y][dir1] = SnowCell::Settled;
+      }
+    }
+
+    void trimSnowdrifts() noexcept {
+      const size_t groundTop = sGridHeight - 14;
+      for (size_t x = 1; x + 1 < sGridWidth; ++x) {
+        // Combine two step counters with coprime intervals (12 and 29 px) mod 7.
+        // Because gcd(12, 29) = 1, the pattern only repeats every 2436 px (12 * 29 * 7),
+        // giving natural, non-repeating plateaus 5..11 px above the ground.
+        const size_t wave = ((x / 12) + (x / 29)) % 7;
+        const size_t capY = (groundTop > 5 + wave) ? (groundTop - 5 - wave) : 1;
+        if (sSnow[capY][x] == SnowCell::Settled) {
+          sSnow[capY][x] = SnowCell::Empty;
+        }
+      }
+    }
+
+    void updateSnow(uint32_t tick) noexcept {
+      spawnSnowflakes();
+
+      const int32_t wind = currentWind(tick);
+      for (int32_t y = static_cast<int32_t>(sGridHeight) - 2; y >= 0; --y) {
+        const bool leftToRight = ((static_cast<uint32_t>(y) + tick) % 2u) == 0;
+        for (int32_t step = 1; step < static_cast<int32_t>(sGridWidth) - 1; ++step) {
+          const int32_t x = leftToRight ? step : (static_cast<int32_t>(sGridWidth) - 1 - step);
+          advanceSnowflake(x, y, wind);
+        }
+      }
+
+      trimSnowdrifts();
+    }
 
   }  // namespace
 
