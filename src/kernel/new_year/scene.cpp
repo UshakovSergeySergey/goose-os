@@ -185,7 +185,7 @@ namespace kernel::new_year {
         const int32_t sy = kernel::randomRange(14, groundTop - 42);
         const int32_t dx = sx - moonCX;
         const int32_t dy = sy - moonCY;
-        if (dx * dx + dy * dy > 360) {
+        if (!sSolid[sy][sx] && dx * dx + dy * dy > 360) {
           sStars[sStarCount++] = Star{
             .x = static_cast<uint16_t>(sx),
             .y = static_cast<uint16_t>(sy),
@@ -614,12 +614,12 @@ namespace kernel::new_year {
     const int32_t yShift = groundTop - 186;
     const int32_t centerX = static_cast<int32_t>(sGridWidth) / 2;
 
-    drawMoonAndStars(groundTop);
     drawSnowGround(groundTop);
     drawChristmasTree(centerX, groundTop, yShift);
     drawSnowman(centerX, groundTop);
     drawGifts(centerX, groundTop);
     drawGooseMascot(centerX, groundTop);
+    drawMoonAndStars(groundTop);
   }
 
   bool isStaticSolid(int32_t x, int32_t y) noexcept {
